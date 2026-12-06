@@ -18,7 +18,7 @@ use Splicewire\Beam\Config\ConfigSection;
  * deploy-only and host-ceilinged (a bare #[ConfigKey] is `ceiling: Host, effect: Deploy`): the package ships
  * the value and nothing below the host may override it until a key is opted in.
  */
-#[ConfigRoot(root: 'beam.notifications', title: 'Beam notifications')]
+#[ConfigRoot(root: 'beam.notifications', title: 'Beam notifications', description: 'Whether saved records send notifications, the channels they go out on by default, who can receive them, and where the delivery ledger is served.')]
 class BeamNotificationsSection extends ConfigSection
 {
     public function __construct(
