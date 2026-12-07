@@ -36,8 +36,10 @@ x-beam-notify:
 ## What ships, and who adds more
 
 - This package registers `to`: literal or interpolated email addresses, delivered by mail only.
-- `splicewire/laravel-beam-accounts` adds `to_roles` and `to_teams`, the members of a membership role
-  or of a team (by slug), who receive the notification on every configured channel.
+- `splicewire/laravel-beam-accounts` adds `to_roles` and `to_teams` when its memberships tables are
+  present; `splicewire/laravel-beam-tenancy` registers the same kinds when a host declares the teams
+  estate absent (beam-facade 160). They resolve members of a membership role or team (by slug), who
+  receive the notification on every configured channel.
 - A host adds its own in its published `config/beam/notifications.php`.
 
 Each kind owns exactly one key and knows nothing about the others, so neither package checks whether

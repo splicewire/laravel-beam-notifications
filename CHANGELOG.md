@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Updated `UnresolvableRecipientKind` guidance to name `splicewire/laravel-beam-tenancy` when a host declares the teams estate absent (beam-facade 160).
+
 ### The ledger is labelled "Notification deliveries"
 
 The `notification-statuses` resource was labelled "Deliveries" (singular "Delivery"), which named neither the row's

@@ -13,8 +13,9 @@ use Splicewire\Beam\Notifications\Contracts\RecipientKind;
  * (beam-facade 100, built by 159).
  *
  * Storage is `config('beam.notifications.recipient-kinds')`, a map of keyword key → class-string. This
- * package seeds `to`; `splicewire/laravel-beam-accounts` appends `to_roles` / `to_teams` from its own
- * provider; a host may append its own kind in its config file with no code here changing.
+ * package seeds `to`; `splicewire/laravel-beam-accounts` appends `to_roles` / `to_teams` when its
+ * memberships tables are present, while `splicewire/laravel-beam-tenancy` registers them when a host
+ * declares the teams estate absent (beam-facade 160). A host may append its own kind in config.
  *
  * ## The property that made this shape win
  *

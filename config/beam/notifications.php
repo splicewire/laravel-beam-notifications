@@ -33,9 +33,10 @@ return [
     |
     | A key here is a keyword key verbatim; its value is a class-string implementing
     | Contracts\RecipientKind. This package registers `to` (literal + payload-ref addresses,
-    | mail-only). splicewire/laravel-beam-accounts APPENDS `to_roles` / `to_teams` from its own
-    | provider when installed — so an unregistered kind is simply an absent entry here, and no
-    | package has to probe whether another is installed to decide whether a key resolves.
+    | mail-only). splicewire/laravel-beam-accounts APPENDS `to_roles` / `to_teams` when its
+    | memberships tables are present; splicewire/laravel-beam-tenancy registers those keys when a
+    | host declares the teams estate absent (beam-facade 160). Without the selected registration,
+    | a kind is simply an absent entry here; no package probes whether another is installed.
     |
     | A host may add its own kind. It is reached by any keyword key spelled `to` or `to_*`;
     | `in_*` is reserved for the declared scope-modifier growth path, which contributes nobody.

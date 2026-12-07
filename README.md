@@ -38,17 +38,18 @@ message configuration.
 | key | registered by | resolves to | channels |
 |---|---|---|---|
 | `to:` | this package | literal address(es) or a payload-ref (`{{ payload.email }}`) → on-demand mail | **mail-only** (no persistent Notifiable) |
-| `to_roles:` | `splicewire/laravel-beam-accounts` | membership role name(s) → member **models** | full channels **incl. the `database` inbox** |
-| `to_teams:` | `splicewire/laravel-beam-accounts` | team slug(s) → team-member **models** | full channels **incl. the `database` inbox** |
+| `to_roles:` | `splicewire/laravel-beam-accounts` when its memberships tables are present; `splicewire/laravel-beam-tenancy` when the host declares the teams estate absent (beam-facade 160) | membership role name(s) → member **models** | full channels **incl. the `database` inbox** |
+| `to_teams:` | `splicewire/laravel-beam-accounts` when its memberships tables are present; `splicewire/laravel-beam-tenancy` when the host declares the teams estate absent (beam-facade 160) | team slug(s) → team-member **models** | full channels **incl. the `database` inbox** |
 
 The channel constraint is structural: the in-app inbox (`database` channel) requires a persistent
 `Notifiable`, so it is only reachable through `to_roles`/`to_teams`; `to:` is mail-only by
 construction.
 
 `to:` works standalone. `to_roles`/`to_teams` arrive with `splicewire/laravel-beam-accounts` (a
-**soft** dependency), which appends them to the same config key and binds the `AccountsDirectory`
-port they resolve through. Without that package they are simply unregistered — and an unregistered
-selector is a hard error, never a silent no-recipient send.
+**soft** dependency) when its memberships tables are present, or with `splicewire/laravel-beam-tenancy`
+when a host declares the teams estate absent (beam-facade 160). The selected package registers them
+under the same config key and binds the `AccountsDirectory` port. Without that registration they are
+simply unregistered — and an unregistered selector is a hard error, never a silent no-recipient send.
 
 **A host can add its own kind.** Implement `Contracts\RecipientKind`, register it under
 `beam.notifications.recipient-kinds.to_whatever`, and `to_whatever:` is authorable in a schema. No

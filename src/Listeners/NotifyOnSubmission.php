@@ -29,7 +29,8 @@ use Splicewire\Beam\Notifications\Support\RegistrySchemaResolver;
  *
  * A genuine misconfiguration the operator must see still surfaces, because swallowed here means
  * `report()`ed, not discarded. Two throw from collaborators and are caught at this ONE boundary —
- * `UnresolvableRecipientKind` (roles/teams with no accounts resolver) and `UnresolvableSchemaRef`
+ * `UnresolvableRecipientKind` (roles/teams without beam-accounts wiring for present membership tables
+ * or beam-tenancy wiring when the host declares the teams estate absent) and `UnresolvableSchemaRef`
  * (a `schema_ref` the registry cannot answer). A boot-time guard elsewhere is the louder signal.
  */
 class NotifyOnSubmission

@@ -38,7 +38,7 @@
         "wikimedia/composer-merge-plugin": "^2.1"
     },
     "suggest": {
-        "splicewire/laravel-beam-accounts": "Registers the to_roles / to_teams recipient kinds into `beam.notifications.recipient-kinds`, and binds the AccountsDirectory port they resolve through. Without it those two keys are simply unregistered, and the address-only `to:` key is the whole selector vocabulary."
+        "splicewire/laravel-beam-accounts": "Registers to_roles / to_teams and binds AccountsDirectory when its memberships tables are present. Hosts that declare the teams estate absent use splicewire/laravel-beam-tenancy for those same keys (beam-facade 160). Without the selected registration, those keys are unregistered; the standalone address-only `to:` selector remains available."
     },
     "autoload": {
         "psr-4": {
