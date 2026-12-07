@@ -16,9 +16,10 @@ use Splicewire\Beam\Notifications\Contracts\RecipientKind;
  * to be kept in step with a package this one must not depend on.
  *
  * It is now the general condition: a key that is a selector by grammar (`to` / `to_*`) and has no entry
- * in the registry. Installing `splicewire/laravel-beam-accounts` registers `to_roles` / `to_teams` and
- * the miss stops happening, which is the same remedy the old message named — reached by a config key
- * being present rather than by a binding being replaced.
+ * in the registry. A host with beam's memberships estate gets `to_roles` / `to_teams` from
+ * `splicewire/laravel-beam-accounts`; a host that declares that estate absent gets them from
+ * `splicewire/laravel-beam-tenancy`. The same kind classes serve both layouts, selected by the estate
+ * declaration rather than by replacing a binding.
  *
  * Still a HARD error rather than a silent drop: a beam that asks to notify somebody it cannot identify
  * has a misconfiguration the operator must see, not a notification quietly sent nowhere.
@@ -33,7 +34,9 @@ class UnresolvableRecipientKind extends RuntimeException
     {
         return new self(sprintf(
             'The `%s` recipient key of x-beam-notify has no registered recipient kind. Registered: %s. '
-                .'Install splicewire/laravel-beam-accounts for `to_roles` / `to_teams`, register your own '
+                .'Install splicewire/laravel-beam-accounts when beam memberships tables are present, or '
+                .'splicewire/laravel-beam-tenancy when the host declares that estate absent for '
+                .'`to_roles` / `to_teams`; register your own '
                 .'kind under `beam.notifications.recipient-kinds.%s`, or remove `%s` from the keyword.',
             $key,
             $registered === [] ? '(none)' : implode(', ', $registered),

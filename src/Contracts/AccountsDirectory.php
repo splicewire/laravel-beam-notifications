@@ -4,40 +4,34 @@ namespace Splicewire\Beam\Notifications\Contracts;
 
 /**
  * The port through which a recipient kind asks "who holds this role / who is in this team", without
- * this package ever learning what an account is.
+ * beam-notifications learning the host's account models or storage layout.
  *
- * ## Why a port rather than `Membership::query()` — this one is evidence, not layering taste
- *
- * beam-facade 100 measured the flagship: `~/Herd/splicewire-app` has **no `teams` and no `memberships`
- * migrations**, does not bind `beam.accounts.teams.resolver`, and carries its own `tenant_users` pivot
- * (`tenant_id, user_id, role`) left over from before beam-accounts was extracted. A `to_roles:` kind
- * that queried `Membership` directly would resolve **nobody at the flagship, silently** — which is the
- * exact defect class this map keeps finding, an instrument that reports success by not running.
- *
- * The owner's ruling is that the flagship refactors ONTO beam-accounts rather than being accommodated
- * by a bespoke binding (beam-facade 155), so the port is not there to host a permanent second
- * implementation. It is there because the seam has to exist for that refactor to be a swap rather than
- * a rewrite, and because a package that names a `User`, a `Role` or a `Team` has taken the dependency
- * this one exists not to take.
+ * The directory has two implementations selected by the host's teams-estate declaration (beam-facade
+ * 160): beam-accounts serves hosts with its memberships tables; beam-tenancy serves hosts that declare
+ * that estate absent and keep seats in the central `tenant_users` pivot. The port is a stable seam for
+ * both layouts, not a temporary bridge to a flagship refactor. In particular, a foreign-pivot host
+ * must not query beam-accounts' `Membership` model: those tables are absent there, and that query
+ * throws rather than returning an empty result.
  *
  * The vocabulary is deliberately thin: a directory answers WHO, in notifiable terms, and nothing else.
- * No team model, no role enum, no membership lifecycle crosses this boundary.
+ * No team model, role enum, or membership lifecycle crosses this boundary.
  *
- * ## Scope is the connection
+ * ## Scope is the host's isolation boundary (100 D4, amended by 160)
  *
- * Both methods answer within the current database connection and nothing narrower (100 D4). A
- * multi-tenant host is isolated by construction — stancl swaps the default connection — and a
- * single-DB host resolves within its one database. An `in_team:` scope MODIFIER is the declared growth
- * path; it is NOT built here, and an implementation must not invent ambient team state to simulate one.
+ * Where seats are stored in the connection, as beam memberships are, the scope remains that connection.
+ * Where seats are stored centrally and keyed by tenant (`tenant_users`), the scope is the initialized
+ * tenant; with no tenant initialized, the directory answers nobody. No acting user or ambient current-team
+ * setting narrows or widens the result. An `in_team:` scope modifier remains a separate, unbuilt growth
+ * path.
  *
- * Registered by `splicewire/laravel-beam-accounts`. A host with no accounts package binds nothing, and
- * nothing asks — the `to_roles` / `to_teams` kinds that consume this port are registered by the same
- * package that binds it, so the port and its only caller arrive together.
+ * The applicable package registers the directory and recipient kinds under the same estate predicate:
+ * beam-accounts when its tables are present, beam-tenancy when they are declared absent. Neither package
+ * needs beam-notifications to be installed for its provider to declare inert class-string config values.
  */
 interface AccountsDirectory
 {
     /**
-     * Every notifiable member holding `$role`, anywhere in the current connection.
+     * Every notifiable member holding `$role` inside the host's isolation boundary.
      *
      * `$role` names the MEMBERSHIP vocabulary (`owner`, `admin`, `member` on day one), not an arbitrary
      * permission role — see beam-facade 156 for why: `syncRoles()` is replace-all, so a hand-assigned
@@ -56,8 +50,9 @@ interface AccountsDirectory
      * between hosts; an auto-increment id in a schema document is unportable by construction. The slug
      * is globally unique (100 D5).
      *
-     * @return list<object> Notifiable models. Empty is a legitimate answer, including for a team that
-     *                      does not exist — an implementation is not obliged to tell the two apart.
+     * @return list<object> Notifiable models. In a central tenant-seat store, only the initialized
+     *                      tenant is searched; a different tenant's slug or no initialized tenant
+     *                      returns an empty list. An implementation need not distinguish those cases.
      */
     public function membersOfTeam(string $team): array;
 }
