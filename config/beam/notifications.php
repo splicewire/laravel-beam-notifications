@@ -62,6 +62,21 @@ return [
         'middleware' => [],
     ],
 
+    /*
+    | Hook health (api-surface-coherence 38, 12 §GAP option 3). When a webhook subscription
+    | auto-disables (`hooks.disabled`) or verifies (`hooks.verified`), a person is told, not only
+    | the endpoint that failed. The selectors are x-beam-notify recipient keys, resolved through
+    | `recipient-kinds` above; `to_roles` / `to_teams` need beam-accounts (or a host kind).
+    | Empty by default: a bare host sends nothing. `listen` above does not gate it. The stored
+    | `database` row carries a kind (`hook_health.disabled` / `hook_health.verified`) and a message
+    | reference, rendered in each reader's language.
+    */
+    'hook_health' => [
+        'to' => [],
+        'to_roles' => [],
+        'to_teams' => [],
+    ],
+
     // The package's own API root (ADR-0243, owner-review-20261112 13d): `Routing\NotificationsRoutes::mount()`
     // registers here, inside the host's boundary. The `resources.group_prefix` mount above stays beside it until
     // ticket 16.

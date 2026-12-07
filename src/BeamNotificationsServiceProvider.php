@@ -13,12 +13,16 @@ use Spatie\LaravelPackageTools\Package;
 use Spatie\LaravelPackageTools\PackageServiceProvider;
 use Splicewire\Beam\Config\ConfigSectionRegistry;
 use Splicewire\Beam\Doctor\BeamDoctorManifest;
+use Splicewire\Beam\Events\BeamEventOccurred;
 use Splicewire\Beam\Events\BeamParticlePersisted;
 use Splicewire\Beam\Install\BeamInstallManifest;
+use Splicewire\Beam\Localization\Presentation\MessagePresenters;
 use Splicewire\Beam\Notifications\Authorization\StoredNotificationPolicy;
 use Splicewire\Beam\Notifications\Config\BeamNotificationsSection;
 use Splicewire\Beam\Notifications\Contracts\NotifiableForActor;
+use Splicewire\Beam\Notifications\Listeners\NotifyOnHookHealth;
 use Splicewire\Beam\Notifications\Listeners\NotifyOnSubmission;
+use Splicewire\Beam\Notifications\Notifications\HookHealthNotification;
 use Splicewire\Beam\Notifications\Recipients\DefaultNotifiableForActor;
 use Splicewire\Beam\Notifications\Recipients\RecipientKindRegistry;
 use Splicewire\Beam\Notifications\Support\RegistrySchemaResolver;
@@ -272,6 +276,20 @@ class BeamNotificationsServiceProvider extends PackageServiceProvider
         });
 
         Resources::declare();
+
+        // Hook health (api-surface-coherence 38): hooks.disabled / hooks.verified reach the people the host
+        // names under `hook_health`. The listener filters to the hook event names itself; with the
+        // selectors empty (the default) it sends nothing. Registered ABOVE the `listen` guard: that switch is
+        // the persisted-particle listener's, and `hook_health`'s own empty selectors are its off switch.
+        Event::listen(BeamEventOccurred::class, [NotifyOnHookHealth::class, 'handle']);
+
+        // The stored hook-health sentence is a message reference (the producer rule); the notifications
+        // resource renders it in each reader's language through these adapters, as commerce registers its own.
+        $this->callAfterResolving(MessagePresenters::class, static function (MessagePresenters $presenters): void {
+            foreach (HookHealthNotification::Parameters as $shortName => $schema) {
+                $presenters->adapter(HookHealthNotification::bodyKey($shortName), $schema);
+            }
+        });
 
         if (! config('beam.notifications.listen', true)) {
             return;

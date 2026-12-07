@@ -56,7 +56,19 @@ abstract class TestCase extends Orchestra
             'prefix' => '',
         ]);
         $app['config']->set('mail.default', 'array');
+
+        foreach ($this->bootConfig as $key => $value) {
+            $app['config']->set($key, $value);
+        }
     }
+
+    /**
+     * Config a test needs in place BEFORE the providers boot, for a switch the provider reads at boot (e.g.
+     * `beam.notifications.listen`). Set it, then call `refreshApplication()`.
+     *
+     * @var array<string, mixed>
+     */
+    protected array $bootConfig = [];
 
     protected function setUp(): void
     {

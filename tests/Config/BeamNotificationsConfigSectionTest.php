@@ -31,6 +31,16 @@ it('covers every shipped key with a clean Host-tier / Deploy-effect declarations
     expect(ConfigSectionDeclarations::findings(BeamNotificationsSection::class))->toBe([]);
 });
 
+it('accepts a host-populated hook_health block and still covers every key (api-surface-coherence 38)', function () {
+    $config = config('beam.notifications');
+    $config['hook_health'] = ['to' => ['ops@site.test'], 'to_roles' => ['owner'], 'to_teams' => ['on-call']];
+
+    $schema = app(ConfigSectionSchema::class)->for(BeamNotificationsSection::class);
+
+    expect(app(AcceptanceGate::class)->accepts($config, $schema))->toBeTrue()
+        ->and(ConfigSectionCoverage::uncovered(BeamNotificationsSection::class, $config))->toBe([]);
+});
+
 it('covers a host-populated recipient-kinds map by its wire name and still passes the acceptance gate', function () {
     // `recipient-kinds` is a wire (kebab) key reached via #[MapName('recipient-kinds')], and a map of
     // keyword key => class-string reached via #[MapValues('string')]. A real host (or beam-accounts)

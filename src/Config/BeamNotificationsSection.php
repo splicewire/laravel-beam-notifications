@@ -22,7 +22,7 @@ use Splicewire\Beam\Config\ConfigSection;
 class BeamNotificationsSection extends ConfigSection
 {
     public function __construct(
-        #[Title('Listen'), Description('Master switch for the persisted-particle -> notify listener. On, every beam write path\'s `BeamParticlePersisted` event dispatches a notification; off, the record is still persisted (beam\'s job) but nothing is dispatched. (The retired `BeamSubmission::created` trigger this used to name is gone — beam-write-pipeline ticket 05 / ADR-0150.)'), ConfigKey]
+        #[Title('Listen'), Description('Master switch for the persisted-particle -> notify listener. On, every beam write path\'s `BeamParticlePersisted` event dispatches a notification; off, the record is still persisted (beam\'s job) but nothing is dispatched. It does not gate hook-health notices, which `hook_health`\'s own selectors switch. (The retired `BeamSubmission::created` trigger this used to name is gone — beam-write-pipeline ticket 05 / ADR-0150.)'), ConfigKey]
         public bool $listen,
         #[Title('Default channels'), Description('The generic driver\'s default channel list, used when a schema\'s `x-beam-notify` omits `channels`. `via()` always intersects this with the app\'s registered channel drivers, so naming `central` on a headless beam (no relay provider) is a silent no-op, never a crash.'), ConfigKey, ArrayItems('string')]
         public array $default_channels,
@@ -30,6 +30,8 @@ class BeamNotificationsSection extends ConfigSection
         public array $recipientKinds,
         #[Title('Resources'), Description('The package declares the delivery-ledger resource and replay operation at boot; to expose them over HTTP the host calls `Resources::register()` from its chosen route group. The empty defaults inherit that group\'s prefix and middleware. Reads stay policy-scoped and replay requires the declared `update` ability.'), ConfigKey]
         public BeamNotificationsResourcesConfig $resources,
+        #[Title('Hook health'), Description('Who is notified when a webhook subscription auto-disables (`hooks.disabled`) or verifies (`hooks.verified`), so hook health reaches a person and not only the endpoint that failed. The `to` / `to_roles` / `to_teams` selectors resolve through the recipient-kind registry; all empty by default, so a bare host sends nothing.'), ConfigKey]
+        public BeamNotificationsHookHealthConfig $hook_health,
         #[Title('API root'), Description('The package\'s own API root (ADR-0243). `Routing\NotificationsRoutes::mount()` registers here, inside the host\'s boundary; the `resources.group_prefix` mount stays beside it until ticket 16.'), ConfigKey]
         public string $api_root,
     ) {
